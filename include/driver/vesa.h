@@ -16,11 +16,15 @@ class VESA: public BaseGraphicsDevice {
 public:
 
 protected:    
+    // Linear framebuffer as reported by the Multiboot2 framebuffer tag.
     void *frameBuffer;
-    uint8 alphaIndex;
-    uint8 redIndex;
-    uint8 greenIndex;
-    uint8 blueIndex;
+    uint32 pitch;               // bytes per scanline, may exceed width * depth
+    uint8 redPosition;          // bit offset of each channel inside a pixel
+    uint8 redMaskSize;          // bits per channel
+    uint8 greenPosition;
+    uint8 greenMaskSize;
+    uint8 bluePosition;
+    uint8 blueMaskSize;
     
 public:
     VESA();

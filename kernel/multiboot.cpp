@@ -9,6 +9,8 @@ using namespace driver;
 IMPL_MODULE_INSTANCE(Multiboot)
 
 Multiboot::Multiboot()
+    :mbHeader(nullptr)
+    ,frameBuffer(nullptr)
 {
     Multiboot::instance = this;
 }
