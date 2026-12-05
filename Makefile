@@ -9,6 +9,7 @@ LD 	?= x86_64-elf-ld
 AS 	= nasm # Force use nasm
 
 CXXFLAGS = -I./include 
+CXXFLAGS += -std=c++14
 CXXFLAGS += -fno-stack-protector 
 CXXFLAGS += -fno-exceptions
 CXXFLAGS += -fno-rtti  
@@ -32,7 +33,18 @@ ASM_SOURCE_FILES := $(shell find . -name *.s)
 ASM_OBJ_FILES := $(patsubst ./%.s, $(BUILD_DIR)/%.o, $(ASM_SOURCE_FILES))
 
 
-.PHONY: all clean info demo
+.PHONY: all clean info demo uefi install deps
+
+# Packages needed to build and run kos (Debian/Ubuntu):
+#   nasm                 assembler for *.s
+#   g++, binutils        x86_64-linux-gnu-g++, ld, objdump
+#   grub-common          grub-mkrescue
+#   grub-efi-amd64-bin   /usr/lib/grub/x86_64-efi used by grub-mkrescue
+#   grub-pc-bin          BIOS boot support for the ISO
+#   xorriso, mtools      required by grub-mkrescue (ISO + EFI FAT image via mformat)
+#   qemu-system-x86      'make demo'
+#   ovmf                 'make uefi' (/usr/share/ovmf/OVMF.fd)
+DEPS = nasm g++ binutils grub-common grub-efi-amd64-bin grub-pc-bin xorriso mtools qemu-system-x86 ovmf
 
 info: $(ASM_SOURCE_FILES)
 	@echo $(ASM_SOURCE_FILES)
@@ -58,6 +70,10 @@ $(LSS): $(BUILD_DIR)/kernel.bin
 	@echo Creating .lss ...
 	@mkdir -pv $(dir $@)
 	@objdump -S $< > $@
+
+deps:
+	sudo apt-get update
+	sudo apt-get install -y $(DEPS)
 
 clean:
 	rm -rf build
