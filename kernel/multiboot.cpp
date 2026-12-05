@@ -11,6 +11,8 @@ IMPL_MODULE_INSTANCE(Multiboot)
 Multiboot::Multiboot()
     :mbHeader(nullptr)
     ,frameBuffer(nullptr)
+    ,acpiOld(nullptr)
+    ,acpiNew(nullptr)
 {
     Multiboot::instance = this;
 }
@@ -32,6 +34,14 @@ void Multiboot::initializeInLegacyMode(void *multibootAddress)
             frameBuffer = (MultibootTagFrameBuffer*)tag;
             frameBuffer->framebufferBlueFieldPosition;
         }
+        else if (tag->type == MULTIBOOT_TAG_TYPE_ACPI_OLD)
+        {
+            acpiOld = tag;
+        }
+        else if (tag->type == MULTIBOOT_TAG_TYPE_ACPI_NEW)
+        {
+            acpiNew = tag;
+        }
         tagAddress += ((tag->size + 7) & ~7);        
     }
 }
@@ -44,4 +54,10 @@ MultibootHeader *Multiboot::getMultibootHeader()
 MultibootTagFrameBuffer *Multiboot::getFrameBuffer()
 {
     return frameBuffer;
+}
+
+void *Multiboot::getRSDP()
+{
+    MultibootTag *tag = acpiNew ? acpiNew : acpiOld;
+    return tag ? (void*)((uint8*)tag + sizeof(MultibootTag)) : nullptr;
 }
