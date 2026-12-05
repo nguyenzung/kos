@@ -60,13 +60,13 @@ void* memset(void* des, uint8 c, size_t size)
 
 int memcmp(const void *ptr1, const void *ptr2, size_t num)
 {
-    char c;
-    for(int i = 0; i < num; i++)
+    const uint8 *a = (const uint8*)ptr1;
+    const uint8 *b = (const uint8*)ptr2;
+    for(size_t i = 0; i < num; i++)
     {
-        c = *(char*)ptr1 - *(char*)ptr2;
-        if(c != 0)
+        if(a[i] != b[i])
         {
-           return c; 
+           return (int)a[i] - (int)b[i];
         }
     }
     return 0;

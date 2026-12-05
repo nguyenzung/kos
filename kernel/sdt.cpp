@@ -77,7 +77,7 @@ void SDT::parseRSDT()
     for (int i = 0; i < numTable; i++)
     {
         ACPISDTHeader *h = (ACPISDTHeader *)rsdt->nextSDT[i];
-        if (!std::memcmp(h->signature, "ACPI", 4))
+        if (!std::memcmp(h->signature, "APIC", 4))
         {
             madt = h;
             parseMADT();
@@ -94,7 +94,7 @@ void SDT::parseXSDT()
     for (int i = 0; i < numTable; i++)
     {
         ACPISDTHeader *h = (ACPISDTHeader *)xsdt->nextSDT[i];
-        if (!std::memcmp(h->signature, "ACPI", 4))
+        if (!std::memcmp(h->signature, "APIC", 4))
         {
             madt = h;
             parseMADT();
