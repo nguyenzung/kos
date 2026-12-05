@@ -24,7 +24,13 @@ global start
 extern printMessage
 extern startLongMode
 
+MULTIBOOT2_BOOTLOADER_MAGIC equ 0x36d76289
+
 start:
+    ; Multiboot2 §3.3: EAX holds the bootloader magic, EBX the boot info address.
+    ; Without the magic, EBX is not a Multiboot2 info structure: stop here.
+    cmp eax, MULTIBOOT2_BOOTLOADER_MAGIC
+    jne endBoot64
     mov [multibootData], ebx
 	call verifySupportCPUID
 	call verifySupportLongMode
