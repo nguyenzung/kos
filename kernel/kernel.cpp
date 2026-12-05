@@ -48,6 +48,8 @@ Kernel* Kernel::getInstance()
 
 void Kernel::initialize()
 {
+    multiboot.initializeInLegacyMode(multibootData);
+
     uint64 kernelMemorySize = 1;
     kernelMemorySize <<= 32;   
     heapMemoryManager.initialize(heapBase, HEAP_SIZE, stackBase);
@@ -68,8 +70,6 @@ void Kernel::initialize()
     cmos.active();
     serial.active();
     serial.printSerial("\n Initialize Kernel");    
-    
-    multiboot.initializeInLegacyMode(multibootData);
     
     interruptManager.initialize();
     interruptManager.enableAPIC();
@@ -172,6 +172,9 @@ void Kernel::loadDevice(BaseDriver *handler)
 void Kernel::loadGraphics(BaseGraphicsDevice *device)
 {
     device->active();
+    // Zero size: the device found no display (VESA without a framebuffer tag).
+    if (device->width == 0 || device->height == 0)
+        return;
     graphics.initializeDevice(device);
 }
 
