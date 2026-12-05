@@ -2,6 +2,7 @@
 #include <kernel/utils.h>
 #include <stdlib/string.h>
 #include <kernel/printer.h>
+#include <kernel/multiboot.h>
 
 using namespace kernel;
 
@@ -18,53 +19,36 @@ IMPL_MODULE_INSTANCE(SDT)
 
 void SDT::initialize()
 {
-    scan();
+    // RSDP comes from the Multiboot2 ACPI tag instead of scanning the BIOS area
+    // (0xE0000-0xFFFFF): that area is not guaranteed under UEFI, the tag is on both.
+    rsdpDescriptor = (RSDPDescriptor*)Multiboot::getInstance()->getRSDP();
+    if (rsdpDescriptor == nullptr || !checksum())
+    {
+        rsdpDescriptor = nullptr;
+        return;
+    }
     parse();
 //    view();
 }
 
- /*   The RSDP is either located within the first 1 KB of the EBDA (Extended BIOS Data Area) 
- *   (a 2 byte real mode segment pointer to it is located at 0x40E),
- *   or in the memory region from 0x000E0000 to 0x000FFFFF (the main BIOS area below 1 MB). 
- */
-void SDT::scan()
-{
-    uint64 *startAddress = (uint64*)(0x000E0000);
-    uint64 *endAddress = (uint64*)(0x000FFFFF);
-
-    char signature_[9] = "RSD PTR ";
-    uint64 *signature = (uint64*)signature_;
-    while (startAddress < endAddress)
-    {
-        if (*startAddress == *signature)
-        {
-            rsdpDescriptor = (RSDPDescriptor*)startAddress;
-            if (checksum())
-                break;
-        }
-        startAddress += 2;
-    }
-}
-
 void SDT::parse()
 {
-    switch (rsdpDescriptor->revision) {
-    case 0:
-        parseRSDT();
-        break;
-    case 2:
+    // ACPI 2.0+ (revision >= 2) adds the 64-bit XSDT; revision 0 has only the RSDT.
+    if (rsdpDescriptor->revision >= 2 && rsdpDescriptor->xsdtAddress)
         parseXSDT();
-    default:
-        break;
-    }
+    else
+        parseRSDT();
 }
 
 bool SDT::checksum()
 {
-    char sum = 0;
-    for (uint16 i = 0; i < rsdpDescriptor->length; i++)
+    // ACPI 1.0 RSDP is 20 bytes and has no length field (tag 14 holds only those
+    // 20 bytes); revision >= 2 covers `length` bytes including the extended part.
+    uint32 size = rsdpDescriptor->revision >= 2 ? rsdpDescriptor->length : 20;
+    uint8 sum = 0;
+    for (uint32 i = 0; i < size; i++)
     {
-        sum += ((char*)rsdpDescriptor)[i];
+        sum += ((uint8*)rsdpDescriptor)[i];
     }
     return !sum;
 }

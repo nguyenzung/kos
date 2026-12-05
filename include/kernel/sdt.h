@@ -96,7 +96,6 @@ public:
     DEF_MODULE_INSTANCE(SDT)
     
     void initialize();
-    void scan();
     void parse();
     bool checksum();    
 
