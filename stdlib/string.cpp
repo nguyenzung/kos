@@ -32,6 +32,15 @@ void* memmove(void* des, void* src, size_t size)
             bdes[i] = bsrc[i];
         }
     }
+    else if (des > src)
+    {
+        uint8 *bdes = (uint8*)des;
+        uint8 *bsrc = (uint8*)src;
+        for (size_t j = size; j > 0; --j)
+        {
+            bdes[j - 1] = bsrc[j - 1];
+        }
+    }
     return des;
 }
 
